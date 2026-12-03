@@ -6,9 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:unit": "tsx --test src/lib/qualification/*.test.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "@neondatabase/serverless": "^1.2.2",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
