@@ -1,0 +1,1 @@
+ALTER TABLE "leads" ADD COLUMN "title_fit_score" integer;

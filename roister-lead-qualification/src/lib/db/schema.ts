@@ -101,7 +101,7 @@ export const leads = pgTable("leads", {
   companyDomain: varchar("company_domain", { length: 255 }),
   companyDescription: text("company_description"),
   industry: varchar("industry", { length: 255 }),
-  employeeCount: integer("employee_count"),
+  employeeCount: varchar("employee_count", { length: 50 }),
   location: varchar("location", { length: 255 }),
 
   // Preserve original CSV row
@@ -129,7 +129,7 @@ export const leads = pgTable("leads", {
   titleFitStatus: varchar("title_fit_status", { length: 30 })
     .notNull()
     .default("pending"),
-
+  titleFitScore: integer("title_fit_score"),
   titleFitReason: text("title_fit_reason"),
 
   // Post-fit validation

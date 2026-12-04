@@ -1,7 +1,6 @@
 
 import { NextResponse } from "next/server";
 import { and, asc, eq } from "drizzle-orm";
-// import { stringify } from "csv-stringify/sync";
 
 import { db } from "@/lib/db";
 import { campaigns, leads } from "@/lib/db/schema";
@@ -55,8 +54,6 @@ const [campaign] = await db
       );
     }
 
-console.log("[EXPORT] Campaign query completed:", !!campaign);
-console.log("[EXPORT] Starting qualified leads query");
 
     const qualifiedLeads = await db
       .select({
@@ -96,11 +93,6 @@ console.log("[EXPORT] Starting qualified leads query");
         { status: 404 }
       );
     }
-
-    console.log(
-  "[EXPORT] Qualified leads query completed:",
-  qualifiedLeads.length
-);
        const csvColumns = [
       "firstName",
       "lastName",
@@ -143,23 +135,15 @@ console.log("[EXPORT] Starting qualified leads query");
         "Cache-Control": "no-store",
       },
     });
-    } catch (error) {
-    console.error("CSV export error:", error);
+   } catch (error) {
+  console.error("CSV export error:", error);
 
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Failed to export qualified leads",
-        debug:
-          error instanceof Error
-            ? {
-                name: error.name,
-                message: error.message,
-                stack: error.stack,
-              }
-            : String(error),
-      },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Failed to export qualified leads",
+    },
+    { status: 500 }
+  );
+}
 }

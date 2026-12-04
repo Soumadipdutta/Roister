@@ -1,7 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { and, asc, desc, eq } from "drizzle-orm";
-
+import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   campaignPrompts,
@@ -61,13 +60,19 @@ export async function POST(
     const batch = await db
       .select()
       .from(leads)
-      .where(
-        and(
-          eq(leads.campaignId, campaignId),
-          eq(leads.companyFitStatus, "fit"),
-          eq(leads.titleFitStatus, "pending")
-        )
+.where(
+  and(
+    eq(leads.campaignId, campaignId),
+    eq(leads.companyFitStatus, "fit"),
+    or(
+      eq(leads.titleFitStatus, "pending"),
+      and(
+        eq(leads.titleFitStatus, "fit"),
+        isNull(leads.titleFitScore)
       )
+    )
+  )
+)
       .orderBy(asc(leads.rowNumber))
       .limit(BATCH_SIZE);
 
@@ -165,12 +170,18 @@ export async function POST(
       .select({ id: leads.id })
       .from(leads)
       .where(
-        and(
-          eq(leads.campaignId, campaignId),
-          eq(leads.companyFitStatus, "fit"),
-          eq(leads.titleFitStatus, "pending")
-        )
-      );
+  and(
+    eq(leads.campaignId, campaignId),
+    eq(leads.companyFitStatus, "fit"),
+    or(
+      eq(leads.titleFitStatus, "pending"),
+      and(
+        eq(leads.titleFitStatus, "fit"),
+        isNull(leads.titleFitScore)
+      )
+    )
+  )
+)
 
     return NextResponse.json({
       success: true,

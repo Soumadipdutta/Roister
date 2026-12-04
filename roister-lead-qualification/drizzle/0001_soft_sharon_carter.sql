@@ -1,0 +1,1 @@
+ALTER TABLE "leads" ALTER COLUMN "employee_count" SET DATA TYPE varchar(50);

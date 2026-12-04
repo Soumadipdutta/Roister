@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { leads, campaigns } from "@/lib/db/schema";
+import { leads, campaigns, campaignFiles } from "@/lib/db/schema";
+
+
 
 type RouteContext = {
   params: Promise<{ campaignId: string }>;
@@ -33,12 +35,28 @@ export async function GET(
       .where(eq(campaigns.id, campaignId))
       .limit(1);
 
+    const [files] = await db
+  .select({
+    csvCount: sql<number>`count(*) filter (
+      where ${campaignFiles.fileType} = 'leads_csv'
+    )::int`,
+    icpCount: sql<number>`count(*) filter (
+      where ${campaignFiles.fileType} = 'icp_pdf'
+    )::int`,
+  })
+  .from(campaignFiles)
+  .where(eq(campaignFiles.campaignId, campaignId));
+
+  
+    
     if (!campaign) {
       return NextResponse.json(
         { success: false, message: "Campaign not found" },
         { status: 404 }
       );
     }
+
+    
 
     const [stats] = await db
       .select({
@@ -118,13 +136,38 @@ export async function GET(
       .from(leads)
       .where(eq(leads.campaignId, campaignId));
 
+      const hasCsv = files.csvCount > 0;
+const hasIcp = files.icpCount > 0;
+
+const qualificationStarted =
+  stats.companyFit > 0 ||
+  stats.companyNoFit > 0 ||
+  stats.finalQualified > 0 ||
+  stats.finalRejected > 0;
+
+let derivedStatus = "draft";
+
+if (hasCsv && hasIcp) {
+  if (!qualificationStarted) {
+    derivedStatus = "ready";
+  } else if (
+    stats.companyPending === 0 &&
+    stats.titlePending === 0 &&
+    stats.finalPending === 0
+  ) {
+    derivedStatus = "completed";
+  } else {
+    derivedStatus = "processing";
+  }
+}
+
     return NextResponse.json({
       success: true,
       data: {
         campaign: {
           id: campaign.id,
           name: campaign.name,
-          status: campaign.status,
+          status: derivedStatus,
         },
         statistics: stats,
         processingComplete: stats.companyPending === 0 &&

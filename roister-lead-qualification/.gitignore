@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Roister test datasets and generated exports
+/qualified_leads.csv
+/final_qualified_leads.csv
+/qa_export.csv
+/roister_market_research_mixed.csv
+
+# Local research and ICP documents
+/Roister_ICP_v5_market_research_segment.pdf
